@@ -1,0 +1,103 @@
+﻿@page "/coop"
+@if (DisplayPage == "Details")
+{
+    <CoopDetails ParameterId="@ParameterId" SubHeaderText="@DetailPageSubHeaderText" IsReturn="DisplayPageChanged"></CoopDetails>
+}
+else
+{
+    <style>
+        .e-grid .e-rowcell {
+            cursor: pointer;
+        }
+    </style>
+    <PageTitle>Electric Cooperative</PageTitle>
+
+    <div class="content-header">
+        <div class="container">
+            <div class="row mb-2">
+                <div class="col-sm-6">
+                    <h1>Electric Cooperative</h1>
+                </div>
+                <div class="col-sm-6">
+                    <ol class="breadcrumb float-sm-right">
+                        <li class="breadcrumb-item"><a href="/">Home</a></li>
+                        <li class="breadcrumb-item active">Electric Cooperative</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card card-primary card-outline">
+                        <div class="card-header">
+                            <h5 class="card-title m-0">Region 3 Electric Cooperatives</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <button class="btn btn-sm btn-success" @onclick="Create">Create New Cooperative</button>
+                            </div>
+                            <SfGrid @ref="Grid" TValue="Cooperative" AllowPaging="true" AllowSorting="true" Toolbar="@(new List<string>() { "Search" })">
+                                <SfDataManager Url="@(Configuration.GetSection("ApiBaseUrl").Value + "api/Cooperative/getlist")" CrossDomain="true" Adaptor="Adaptors.WebApiAdaptor"></SfDataManager>
+                                <GridEvents OnRecordClick="ViewRecord" TValue="Cooperative"></GridEvents>
+                                <GridPageSettings PageSize="10"></GridPageSettings>
+                                <GridColumns>
+                                    <GridColumn Field=@nameof(Cooperative.Name) HeaderText="Name" TextAlign="TextAlign.Left" Width="50"></GridColumn>
+                                    <GridColumn Field=@nameof(Cooperative.Abbr) HeaderText="Abbreviation" TextAlign="TextAlign.Left" Width="50"></GridColumn>
+                                    <GridColumn Field=@nameof(Cooperative.Province) HeaderText="Province" TextAlign="TextAlign.Left" Width="50"></GridColumn>
+                                </GridColumns>
+                            </SfGrid>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+
+
+@code {
+    //Declaration
+    SfGrid<Cooperative> Grid = new SfGrid<Cooperative>();
+
+    //Variable
+    public string DisplayPage { get; set; }
+    public int ParameterId { get; set; }
+    public string DetailPageSubHeaderText { get; set; }
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender && DisplayPage == "List")
+        {
+            await Grid.Refresh();
+        }
+    }
+
+    //CreateNew
+    protected void Create()
+    {
+        DetailPageSubHeaderText = "Create New Electric Cooperative";
+        ParameterId = 0;
+        DisplayPage = "Details";
+    }
+
+    //Return Method
+    protected void DisplayPageChanged(bool isReturn)
+    {
+        if (isReturn)
+        {
+            DisplayPage = "List";
+        }
+    }
+
+    public void ViewRecord(RecordClickEventArgs<Cooperative> args)
+    {
+        DetailPageSubHeaderText = "Electric Cooperative Details";
+        ParameterId = args.RowData.Id;
+        DisplayPage = "Details";
+    }
+}

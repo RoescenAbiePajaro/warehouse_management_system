@@ -1,0 +1,341 @@
+﻿<SfDialog ID="sfMessage" Width="420px" IsModal="true" @bind-Visible="@IsShowSuccess">
+    <DialogTemplates>
+        <Header>Success!</Header>
+        <Content>Well Done... Operation Complete!</Content>
+    </DialogTemplates>
+    <DialogButtons>
+        <DialogButton Content="Ok" IsPrimary="true" OnClick="@CloseSuccess"></DialogButton>
+    </DialogButtons>
+</SfDialog>
+
+<SfDialog ID="sfFail" Width="420px" IsModal="true" @bind-Visible="@IsShowFail">
+    <DialogTemplates>
+        <Header>Failed!</Header>
+        <Content>@FailMessage</Content>
+    </DialogTemplates>
+    <DialogButtons>
+        <DialogButton Content="Ok" IsPrimary="true" OnClick="@CloseFail"></DialogButton>
+    </DialogButtons>
+</SfDialog>
+
+<SfDialog ID="sfdDelete" Width="420px" ShowCloseIcon="true" IsModal="true" @bind-Visible="@IsShowDelete">
+    <DialogTemplates>
+        <Header>Delete Confirmation</Header>
+        <Content>Are you sure you want to permanently delete this record?</Content>
+    </DialogTemplates>
+    <DialogButtons>
+        <DialogButton Content="Confirm" IsPrimary="true" OnClick="@DeleteConfirm"></DialogButton>
+        <DialogButton Content="Cancel" OnClick="@CloseDelete"></DialogButton>
+    </DialogButtons>
+</SfDialog>
+
+<SfDialog Width="350px" IsModal="true" @bind-Visible="@IsShowValidationMessage">
+    <DialogTemplates>
+        <Header> Saving failed! </Header>
+        <Content>
+            <p>
+                @foreach (var errmsg in ErrorMessages)
+                {
+                    <span><i class="fa fa-exclamation-circle"></i> @errmsg</span><br />
+                }
+            </p>
+        </Content>
+    </DialogTemplates>
+    <DialogButtons>
+        <DialogButton Content="OK" IsPrimary="true" OnClick="@CloseValidationMessage" />
+    </DialogButtons>
+</SfDialog>
+
+<PageTitle>@SubHeaderText</PageTitle>
+
+<div class="content-header">
+    <div class="container">
+        <div class="row mb-2">
+            <div class="col-6">
+                <h1>@SubHeaderText</h1>
+            </div>
+            <div class="col-sm-6">
+                <ol class="breadcrumb float-sm-right">
+                    <li class="breadcrumb-item"><a href="/">Home</a></li>
+                    <li class="breadcrumb-item"><a href="/coop" @onclick="@(async ()=>await Return())">Electric Cooperative</a></li>
+                    <li class="breadcrumb-item active">@SubHeaderText</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                @if (Cooperative != null)
+                {
+                    <EditForm Model="@Cooperative" OnSubmit="OnSubmit">
+                        <div class="card card-primary card-outline">
+                            <div class="card-header">
+                                <h5 class="card-title m-0">@SubHeaderText</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row mb-2">
+                                    <div class="col-12">
+                                        <SfTextBox Placeholder="Name" @bind-Value="Cooperative.Name" FloatLabelType="@FloatLabelType.Auto" Enabled="!TextDisabled" maxlength="100"></SfTextBox>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-12">
+                                        <SfTextBox Placeholder="Abbr" @bind-Value="Cooperative.Abbr" FloatLabelType="@FloatLabelType.Auto" Enabled="!TextDisabled" maxlength="20"></SfTextBox>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-12">
+                                        <SfTextBox Placeholder="Province" @bind-Value="Cooperative.Province" FloatLabelType="@FloatLabelType.Auto" Enabled="!TextDisabled" maxlength="20"></SfTextBox>
+                                    </div>
+                                </div>
+                                <div class="row mb-2">
+                                    <div class="col-12">
+                                        <DataAnnotationsValidator />
+                                        <ValidationSummary/>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer">
+                                @if (Cooperative.Id != 0)
+                                {
+                                    @if (IsEditing)
+                                    {
+                                        <button type="submit" title="Save" class="btn btn-sm btn-success float-right" disabled="@SbDisabled"><i class="fa fa-save"></i> <i class="fa fa-compact-disc fa-spin @LbCss"></i></button>
+                                        <button type="button" title="Cancel" class="btn btn-sm btn-secondary" @onclick="CancelEdit"><i class="fa fa-times"></i></button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" title="Edit" class="btn btn-sm btn-primary float-right" @onclick="Edit"><i class="fa fa-edit"></i></button>
+                                        <button type="button" title="Delete" class="btn btn-sm btn-danger float-right mr-2" @onclick="() => OpenDelete()"><i class="fa fa-trash"></i></button>
+                                        <button type="button" title="Back" class="btn btn-sm btn-info" @onclick="() => Return()"><i class="fa fa-arrow-left"></i></button>
+                                    }
+                                }
+                                else
+                                {
+                                    <button type="submit" title="Save" class="btn btn-sm btn-success float-right" disabled="@SbDisabled"><i class="fa fa-save"></i> <i class="fa fa-compact-disc fa-spin @LbCss"></i></button>
+                                    <button type="button" title="Cancel" class="btn btn-sm btn-secondary" @onclick="() => Return()"><i class="fa fa-times"></i></button>
+                                }
+                            </div>
+                        </div>
+                    </EditForm> 
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@code {
+    //Parameter
+    [Parameter] public int ParameterId { get; set; }
+    [Parameter] public EventCallback<bool> IsReturn { get; set; }
+    [Parameter] public string SubHeaderText { get; set; }
+
+    //Declaration
+    public Cooperative Cooperative { get; set; }
+    public List<string> ErrorMessages = new List<string>();
+
+    //Variable
+    public string DisplayPage { get; set; }
+    public int UserId { get; set; }
+    public string Name { get; set; }
+    public bool TextDisabled { get; set; }
+    public bool IsEditing { get; set; }
+
+    //Access
+    public int UserRoleId { get; set; }
+    public bool HasAccess { get; set; }
+
+    //Display/Animation
+    public bool SbDisabled { get; set; }
+    public string LbCss { get; set; } = "d-none";
+
+    protected async override Task OnInitializedAsync()
+    {
+        UserId = 999;
+        Name = "ADMIN";
+
+        if (ParameterId != 0) //Existing
+        {
+            Cooperative = await ICooperative.GetDetails(ParameterId);
+            TextDisabled = true;
+        }
+        else //CreateNew
+        {
+            Cooperative = new Cooperative
+            {
+                Id = 0
+            };
+        }
+    }
+
+    //Submit
+    protected async Task OnSubmit(EditContext editContext)
+    {
+        ErrorMessages.Clear();
+        SbDisabled = true;
+        LbCss = "";
+        Cooperative PostResult = null;
+        bool formIsValid = editContext.Validate();
+        if (formIsValid) 
+        {
+            if (Cooperative.Id != 0)
+            {
+                bool IsNameExist = await ICooperative.CheckNameExistenceById(Cooperative.Id, Cooperative.Name);
+                if (IsNameExist)
+                {
+                    ErrorMessages.Add("Name already in used by another Cooperative.");
+                    SbDisabled = false;
+                    LbCss = "d-none";
+                    IsShowValidationMessage = true;
+                    return;
+                }
+                //begin update
+                PostResult = await ICooperative.Update(Cooperative);
+                if (PostResult!=null)
+                {
+                    // await IAuditTrailLog.Add(new AuditTrailLog()
+                    // {
+                    //     UserId = UserId,
+                    //     Page = "CooperativeDetails.razor",
+                    //     Operation = "CooperativeController Update",
+                    //     Action = Name + " successfully updated Cooperative " + PostResult.Name
+                    // });
+                }
+                else
+                {
+                    FailMessage = "Failed to update Cooperative " + Cooperative.Name + ". Cooperative is already deleted.";
+                    IsShowFail = true;
+                    ReturnOnDialogClose = true;
+                }
+            }
+            else
+            {
+                bool IsNameExist = await ICooperative.CheckNameExistence(Cooperative.Name);
+                if (IsNameExist)
+                {
+                    ErrorMessages.Add("Name already in used by another cooperative.");
+                    SbDisabled = false;
+                    LbCss = "d-none";
+                    IsShowValidationMessage = true;
+                    return;
+                }
+
+                //begin add
+                PostResult = await ICooperative.Add(Cooperative);
+
+                // await IAuditTrailLog.Add(new AuditTrailLog()
+                // {
+                //     UserId = UserId,
+                //     Page = "CooperativeDetails.razor",
+                //     Operation = "CooperativeController Add",
+                //     Action = Name + " successfully added Cooperative of " + PostResult.Name
+                // });
+
+                SubHeaderText = "Cooperative Details";
+            }
+            if (PostResult != null)
+            {
+                ParameterId = PostResult.Id;
+                Cooperative = PostResult;
+                TextDisabled = true;
+                IsEditing = false;
+                IsShowSuccess = true;
+                ReturnOnDialogClose = false;
+            }
+        }
+        SbDisabled = false;
+        LbCss = "d-none";
+    }
+
+    //Edit
+    protected void Edit()
+    {
+        TextDisabled = false;
+        IsEditing = true;
+    }
+
+    //Cancel Edit
+    protected async Task CancelEdit()
+    {
+        Cooperative = await ICooperative.GetDetails(ParameterId);
+        TextDisabled = true;
+        IsEditing = false;
+    }
+
+    //Back
+    protected async Task Return()
+    {
+        await IsReturn.InvokeAsync(true);
+    }
+
+    //Dialog Variable
+    public bool IsShowDelete { get; set; }
+    public bool IsShowFail { get; set; }
+    public bool IsShowSuccess { get; set; }
+    public bool IsShowValidationMessage { get; set; }
+    public string FailMessage { get; set; }
+    public bool ReturnOnDialogClose { get; set; }
+
+    //Delete Dialog
+    protected void OpenDelete()
+    {
+        IsShowDelete = true;
+    }
+
+    protected void CloseDelete()
+    {
+        IsShowDelete = false;
+    }
+
+    protected async Task DeleteConfirm()
+    {
+        Cooperative PostResult = null;
+
+        PostResult = await ICooperative.Delete(Cooperative);
+        if (PostResult != null)
+        {
+            // await IAuditTrailLog.Add(new AuditTrailLog()
+            // {
+            //     UserId = UserId,
+            //     Page = "CooperativeDetails.razor",
+            //     Operation = "CooperativeController Delete",
+            //     Action = Name + " successfully deleted Cooperative " + PostResult.Name
+            // });
+            IsShowSuccess = true;
+        }
+        else
+        {
+            FailMessage = "Cooperative " + Cooperative.Name + " is already deleted.";
+            IsShowFail = true;
+        }
+        ReturnOnDialogClose = true;
+        
+        IsShowDelete = false;
+    }
+
+    //Fail Dialog
+    protected async void CloseFail()
+    {
+        IsShowFail = false;
+        if (ReturnOnDialogClose) { await Return(); }
+    }
+
+    //Success Dialog
+    protected async void CloseSuccess()
+    {
+        IsShowSuccess = false;
+        if (ReturnOnDialogClose) { await Return(); }
+    }
+
+    //Validation Message Dialog
+
+    protected void CloseValidationMessage()
+    {
+        IsShowValidationMessage = false;
+    }
+    
+}
